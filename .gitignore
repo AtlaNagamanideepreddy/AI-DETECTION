@@ -1,0 +1,36 @@
+# Environment — never commit real credentials
+.env
+
+# HuggingFace model cache (large binary files)
+models/cache/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.user
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploaded files / temp
+uploads/
+tmp/
+*.tmp

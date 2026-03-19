@@ -1,0 +1,13 @@
+[server]
+headless = true
+enableCORS = false
+address = "0.0.0.0"
+
+[theme]
+# Professional Dark mode default
+base = "dark"
+primaryColor = "#2E86AB"
+backgroundColor = "#121212"
+secondaryBackgroundColor = "#1E1E1E"
+textColor = "#EEEEEE"
+font = "sans serif"

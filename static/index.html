@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>AI Content Detector 3D</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <!-- Ambient background spheres -->
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="ambient ambient-3"></div>
+
+    <div class="container projection-layer">
+        
+        <header class="header-3d">
+            <h1><span class="neon-text">AI</span> OVERWATCH</h1>
+            <p>High-Fidelity Content Authenticity Scanner</p>
+        </header>
+
+        <div class="glass-panel main-dashboard">
+            <!-- Tabs Menu -->
+            <div class="tabs-container">
+                <button class="btn-3d tab-btn active" data-tab="tab-image">
+                    <div class="btn-content">📷 Image</div>
+                </button>
+                <button class="btn-3d tab-btn" data-tab="tab-text">
+                    <div class="btn-content">📝 Text</div>
+                </button>
+                <button class="btn-3d tab-btn" data-tab="tab-video">
+                    <div class="btn-content">🎥 Video</div>
+                </button>
+            </div>
+
+            <!-- Content Areas -->
+            <div class="panels-container">
+                
+                <!-- IMAGE TAB -->
+                <div id="tab-image" class="tab-panel active">
+                    <div class="upload-zone drop-shadow-box">
+                        <h3>Drop Image to Analyze</h3>
+                        <p>Supports JPG, PNG, WEBP (Max 10MB)</p>
+                        <input type="file" id="imageInput" accept="image/jpeg, image/png, image/webp" hidden/>
+                        <button class="btn-3d popup-reflection upload-trigger" onclick="document.getElementById('imageInput').click()">
+                            <span class="btn-content">Browse Files</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TEXT TAB -->
+                <div id="tab-text" class="tab-panel">
+                    <div class="upload-zone drop-shadow-box">
+                        <h3>Paste Text</h3>
+                        <p>Must be at least 50 characters.</p>
+                        <textarea id="textInput" spellcheck="false" placeholder="The advancement of artificial intelligence has led to..."></textarea>
+                        <button class="btn-3d popup-reflection" id="btn-analyze-text">
+                            <span class="btn-content">Analyze Text</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIDEO TAB -->
+                <div id="tab-video" class="tab-panel">
+                    <div class="upload-zone drop-shadow-box">
+                        <h3>Drop Video to Analyze</h3>
+                        <p>Supports MP4, AVI, MOV (Max 50MB)</p>
+                        <p class="warning-text">⚠️ High intensity frame extraction may take 30s</p>
+                        <input type="file" id="videoInput" accept="video/mp4, video/avi, video/mov" hidden/>
+                        <button class="btn-3d popup-reflection upload-trigger" onclick="document.getElementById('videoInput').click()">
+                            <span class="btn-content">Browse Video</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Result Overlay -->
+            <div class="result-display-wrapper" id="resultCard" style="display: none;">
+                <div class="result-card-3d">
+                    <h2 class="result-title">ANALYSIS COMPLETE</h2>
+                    
+                    <div class="verdict-spinner" id="resultVerdict">
+                        <!-- AI GENERATED OR HUMAN WILL BE INJECTED HERE -->
+                    </div>
+
+                    <div class="progress-bar-3d">
+                        <div class="progress-fill" id="resultProgress" style="width: 0%"></div>
+                    </div>
+                    
+                    <!-- NEW DEEP FORENSICS SECTION -->
+                    <div class="forensics-section hud-container">
+                        <div class="hud-scanline"></div>
+                        <div class="hud-header">
+                            <span class="hud-icon">⚡</span>
+                            <h3>DEEP FORENSICS ANALYSIS</h3>
+                            <div class="hud-status">LIVE</div>
+                        </div>
+                        <div class="hud-metrics-grid">
+                            <div class="metric-box hud-panel">
+                                <span class="hud-label">AI-GENERATED PROBABILITY</span>
+                                <div class="metric-val ai-glow"><span id="metricAi">0</span><span class="pct">%</span></div>
+                                <div class="hud-graph"><div class="bar bar-red" id="graphAi" style="width: 0%;"></div></div>
+                            </div>
+                            <div class="metric-box hud-panel">
+                                <span class="hud-label">HUMAN AUTHENTICITY SCORE</span>
+                                <div class="metric-val human-glow"><span id="metricHuman">0</span><span class="pct">%</span></div>
+                                <div class="hud-graph"><div class="bar bar-green" id="graphHuman" style="width: 0%;"></div></div>
+                            </div>
+                            <div class="metric-box hud-panel">
+                                <span class="hud-label">NOISE PATTERNS</span>
+                                <div class="metric-val scan-glow pulse-text">SCANNED</div>
+                                <div class="hud-graph"><div class="sine-wave"></div></div>
+                            </div>
+                            <div class="metric-box hud-panel">
+                                <span class="hud-label">DATA INTEGRITY</span>
+                                <div class="metric-val scan-glow">VERIFIED</div>
+                                <div class="hud-graph"><div class="grid-mesh"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="conclusion-box inset-shadow">
+                        <p id="resultExplanation">Explanation goes here...</p>
+                    </div>
+
+                    <button class="btn-3d secondary dismiss-btn" onclick="resetUI()">
+                        <span class="btn-content">🔄 Scan Another</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="loader-wrapper" id="loadingOverlay" style="display: none;">
+                <div class="loader-3d">
+                    <div class="cube face-1"></div>
+                    <div class="cube face-2"></div>
+                    <div class="cube face-3"></div>
+                </div>
+                <h3>Processing Data...</h3>
+            </div>
+            
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

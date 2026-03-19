@@ -324,9 +324,13 @@ def main():
     # -------------------------------------------------------------------------
     with tab_image:
         st.markdown("<br/>", unsafe_allow_html=True)
+        if "img_key" not in st.session_state:
+            st.session_state.img_key = "img_0"
+
         uploaded_image = st.file_uploader(
             "Select or drag an image to analyze (Max 10MB, JPG/PNG)", 
-            type=["jpg", "jpeg", "png", "webp"]
+            type=["jpg", "jpeg", "png", "webp"],
+            key=st.session_state.img_key
         )
 
         if uploaded_image is not None:
@@ -342,15 +346,19 @@ def main():
                         res = requests.post(f"{BACKEND_URL}/detect/image", files=files)
                         
                         if res.status_code == 200:
-                            display_result(res.json())
+                            st.session_state.last_img_res = res.json()
                         else:
-                            try:
-                                err_msg = res.json().get("detail", "Unknown server error.")
-                            except:
-                                err_msg = "Could not parse server error."
-                            st.error(f"Analysis failed: {err_msg}")
+                            st.error(f"Analysis failed.")
                     except requests.exceptions.RequestException as e:
                         st.error("Network issue: Unable to reach the analysis engine.")
+
+            # Display Sticky Result
+            if "last_img_res" in st.session_state:
+                display_result(st.session_state.last_img_res)
+                if st.button("🔄 Scan Another Image", use_container_width=True):
+                    del st.session_state["last_img_res"]
+                    st.session_state.img_key = "img_" + str(datetime.datetime.now().timestamp())
+                    st.rerun()
 
     # -------------------------------------------------------------------------
     # Text Tab
@@ -358,14 +366,18 @@ def main():
     with tab_text:
         st.markdown("<br/>", unsafe_allow_html=True)
         st.markdown("### Paste content to verify its origin")
+        if "text_key" not in st.session_state:
+            st.session_state.text_key = "text_0"
+
         text_content = st.text_area(
-            "", 
+            "Paste content to verify its origin", 
             height=220, 
-            placeholder="E.g., In recent years, artificial intelligence has made significant strides, challenging humans in various creative fields... (Enter at least 50 characters)"
+            placeholder="E.g., In recent years, artificial intelligence has made significant strides...",
+            key=st.session_state.text_key
         )
 
         st.markdown("<br/>", unsafe_allow_html=True)
-        if st.button("🚀 Analyze Text", type="primary", key="btn_text"):
+        if st.button("🚀 Analyze Text", type="primary"):
             if len(text_content) < 50:
                 st.warning("For accurate results, please provide a longer sample (at least 50 characters).")
             else:
@@ -375,24 +387,32 @@ def main():
                         res = requests.post(f"{BACKEND_URL}/detect/text", json=payload)
                         
                         if res.status_code == 200:
-                            display_result(res.json())
+                            st.session_state.last_txt_res = res.json()
                         else:
-                            try:
-                                err_msg = res.json().get("detail", "Unknown server error.")
-                            except:
-                                err_msg = "Could not parse server error."
-                            st.error(f"Analysis failed: {err_msg}")
+                            st.error(f"Analysis failed.")
                     except requests.exceptions.RequestException as e:
                         st.error("Network issue: Unable to reach the analysis engine.")
+
+        # Display Sticky Result
+        if "last_txt_res" in st.session_state:
+            display_result(st.session_state.last_txt_res)
+            if st.button("🔄 Scan Another Text", use_container_width=True):
+                del st.session_state["last_txt_res"]
+                st.session_state.text_key = "text_" + str(datetime.datetime.now().timestamp())
+                st.rerun()
 
     # -------------------------------------------------------------------------
     # Video Tab
     # -------------------------------------------------------------------------
     with tab_video:
         st.markdown("<br/>", unsafe_allow_html=True)
+        if "vid_key" not in st.session_state:
+            st.session_state.vid_key = "vid_0"
+
         uploaded_video = st.file_uploader(
             "Select or drag a video to analyze (Max 50MB, MP4/MOV)", 
-            type=["mp4", "avi", "mov"]
+            type=["mp4", "avi", "mov"],
+            key=st.session_state.vid_key
         )
         
         st.info("💡 **Note:** Video analysis involves extracting multiple frames and running comprehensive computer vision models. This may take up to 30 seconds depending on video length.")
@@ -410,15 +430,19 @@ def main():
                         res = requests.post(f"{BACKEND_URL}/detect/video", files=files)
                         
                         if res.status_code == 200:
-                            display_result(res.json())
+                            st.session_state.last_vid_res = res.json()
                         else:
-                            try:
-                                err_msg = res.json().get("detail", "Unknown server error.")
-                            except:
-                                err_msg = "Could not parse server error."
-                            st.error(f"Analysis failed: {err_msg}")
+                            st.error(f"Analysis failed.")
                     except requests.exceptions.RequestException as e:
                         st.error("Network issue: Unable to reach the analysis engine.")
+
+            # Display Sticky Result
+            if "last_vid_res" in st.session_state:
+                display_result(st.session_state.last_vid_res)
+                if st.button("🔄 Scan Another Video", use_container_width=True):
+                    del st.session_state["last_vid_res"]
+                    st.session_state.vid_key = "vid_" + str(datetime.datetime.now().timestamp())
+                    st.rerun()
 
 if __name__ == "__main__":
     main()

@@ -10,3 +10,9 @@ torch
 Pillow
 opencv-python
 numpy
+PyMuPDF
+python-docx
+google-generativeai
+hf_xet
+huggingface_hub[cli]
+accelerate

@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -8,7 +9,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from routers import image, text, video
+from routers import image, text, video, document, support
 from utils.database import get_supabase_client, get_recent_detections
 
 logging.basicConfig(
@@ -17,32 +18,29 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
-# ---------------------------------------------------------------------------
-# Lifespan: runs startup / shutdown logic
-# ---------------------------------------------------------------------------
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Startup: warm up models + test Supabase. Shutdown: log."""
+    """Startup: background warm up + test Supabase."""
 
-    # ── Startup ──────────────────────────────────────────────────────────
+    # ── Startup (Backgrounded) ───────────────────────────────────────────
+    
+    async def run_warmups():
+        # Load heavy transformers in a background thread to keep FastAPI main thread responsive
+        try:
+            from services.image_service import warm_up as warmup_image
+            await asyncio.to_thread(warmup_image)
+        except Exception as exc:
+            logger.warning("⚠️  Background image warm-up failed: %s", exc)
 
-    # 1. Warm up the image model (already loaded at import time via
-    #    services/image_service.py).  Running a tiny dummy inference here
-    #    ensures the first real request is fast.
-    try:
-        from services.image_service import warm_up as warmup_image
-        warmup_image()
-    except Exception as exc:
-        logger.warning("⚠️  Image model warm-up failed: %s", exc)
+        try:
+            from services.text_service import warm_up as warmup_text
+            await asyncio.to_thread(warmup_text)
+        except Exception as exc:
+            logger.warning("⚠️  Background text warm-up failed: %s", exc)
 
-    # 2. Warm up the text model (loaded at import via services/text_service.py)
-    try:
-        from services.text_service import warm_up as warmup_text
-        warmup_text()
-    except Exception as exc:
-        logger.warning("⚠️  Text model warm-up failed: %s", exc)
+    # Spawn the background warm-up task without blocking 'yield'
+    asyncio.create_task(run_warmups())
+
 
     # 3. Test Supabase connectivity
     try:
@@ -88,15 +86,25 @@ app.add_middleware(
 app.include_router(image.router, prefix="/detect", tags=["Image Detection"])
 app.include_router(text.router,  prefix="/detect", tags=["Text Detection"])
 app.include_router(video.router, prefix="/detect", tags=["Video Detection"])
+app.include_router(document.router, prefix="/detect", tags=["Document Detection"])
+app.include_router(support.router, prefix="/support", tags=["Support Bot"])
 
 
 # ---------------------------------------------------------------------------
-# Health check
+# Health & Config
 # ---------------------------------------------------------------------------
 @app.get("/health", tags=["Health"])
 async def health_check():
     """Simple liveness probe."""
-    return {"status": "ok", "message": "AI Detection API is running"}
+    return {"status": "ok", "message": "API running"}
+
+@app.get("/auth/config", tags=["System"])
+async def get_auth_config():
+    import os
+    return {
+        "url": os.getenv("SUPABASE_URL", ""),
+        "key": os.getenv("SUPABASE_KEY", "")
+    }
 
 
 # ---------------------------------------------------------------------------

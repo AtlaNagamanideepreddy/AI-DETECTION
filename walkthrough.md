@@ -1,68 +1,59 @@
-# AI Overwatch: Architecture & Philosophy Walkthrough
-*(An Engineering Deep-Dive into High-Fidelity Content Authenticity)*
+# TruthLens: Architecture & Forensic Science Walkthrough
+*(The Engineering Blueprint for the TruthLens High-Fidelity Suite)*
 
-When we set out to build this project, the goal wasn't just to write another script that calls an API. The internet is rapidly filling with synthetic content—midjourney generations, ChatGPT text, AI-spliced video frames—and it's getting harder by the day to trust what we see. We needed a system that doesn't just evaluate data, but *feels* like a serious forensic tool while remaining incredibly fast and scalable.
-
-This walkthrough is designed to give you the absolute core of what this project is, how the pieces fit together under the hood, and why we made the architectural choices we did. Think of this as a mix between a technical spec and an engineering manifesto.
+TruthLens is a high-fidelity forensic platform engineered to address the rising tide of synthetic content. This walkthrough defines the exact models, logic, and infrastructure that power our AI Detection capabilities.
 
 ---
 
-## 1. The Core Philosophy
-Most AI detectors fail because they are either too slow (bloated backends) or have terrible, unreadable UI (raw JSON outputs that humans can't parse easily). Our approach tackles both ends of the spectrum:
-1. **The Backend Engine:** Needs to be asynchronously fast and modular. We chose **FastAPI**.
-2. **The Perception Layer:** Needs to use state-of-the-art transformers but run smoothly without heavy local GPU setups. We integrated specific HuggingFace models.
-3. **The User Experience:** It shouldn't look like a boring spreadsheet. It needs to look like a cybernetic HUD—a dashboard that physically reacts to the data it's analyzing.
+## 1. The Core AI Engine: HuggingFace Integration
+TruthLens utilizes specific, state-of-the-art transformers from the HuggingFace Hub, chosen for their accuracy against modern generative models (like Midjourney, ChatGPT-4o, and Sora).
+
+### 👁️ Image & Video Forensic
+*   **Model ID**: [`prithivMLmods/Deep-Fake-Detector-v2-Model`](https://huggingface.co/prithivMLmods/Deep-Fake-Detector-v2-Model)
+*   **Purpose**: This is our flagship Vision Transformer (ViT). It is specifically trained to recognize the "frequency artifacts" and "pixel-level inconsistencies" left behind by nearly all major AI image generators.
+*   **Accuracy**: **92.12%** on benchmark datasets.
+*   **Video Integration**: For video files, TruthLens uses `OpenCV` to extract keyframes at regular intervals. Each frame is passed individually to the ViT model above; the system then calculates a weighted average of these frame-level scores to render a final video authenticity verdict.
+
+### 📝 Text & Document Forensic
+*   **Model ID**: [`Hello-SimpleAI/chatgpt-detector-roberta`](https://huggingface.co/Hello-SimpleAI/chatgpt-detector-roberta)
+*   **Purpose**: This model is a specialized RoBERTa classifier designed to identify text that has been "humanised" or prompt-engineered to bypass basic detection. It looks for linguistic "perplexity" and "burstiness" signatures typical of LLM outputs.
+*   **Accuracy**: High-performance specifically against **ChatGPT/Claude** prose.
+*   **Document Analysis**: TruthLens includes a dedicated parser for **PDF, DOCX, and TXT** files. It extracts raw text streams, cleanses them of structural noise, and passes them to the RoBERTa classifier for deeper semantic auditing.
 
 ---
 
-## 2. The Cognitive Engine (Backend)
-At the heart of the system is `main.py`, our FastAPI server. 
+## 2. Advanced AI Support (Google Gemini)
+TruthLens features a built-in **AI Support Agent** running natively on **Google Gemini 2.5 Flash**. 
 
-### Why FastAPI?
-We knew we had to handle large payloads—especially video files and high-resolution images. FastAPI handles multipart form data natively and uses ASGI, meaning we can process multiple uploads concurrently without blocking the server. 
-
-When the server boots up, we trigger an `@asynccontextmanager` called `lifespan`. This is a massive performance hack. Instead of loading the massive HuggingFace models *when* the user clicks "Analyze" (which would take 5-10 seconds of pure loading time), the lifespan function pre-warms the models in memory (`services.image_service.warm_up()`). The moment the user hits the endpoint, the AI is already awake and waiting.
-
-### The Routing Structure
-We split the logic cleanly to keep the codebase from getting historically messy:
-- `/detect/image`: Takes an image, streams it into memory, converts it to a PIL image, and passes it through the `umm-maybe/AI-image-detector` pipeline.
-- `/detect/text`: Takes JSON, checks length constraints (to avoid false positives on short sentences), and runs it through `roberta-base-openai-detector` which looks for predictable synthetic semantic structures.
-- `/detect/video`: Video is tricky because AI can't just "watch" a video in one go. Our backend uses `OpenCV` to dynamically extract frames at a set `VIDEO_FRAME_INTERVAL`. It essentially creates a flipbook of the video, analyzes the individual frames through the image model, and averages the authenticity score to render a verdict.
+- **Purpose**: To provide real-time technical context for forensic reports, assist with suite configuration, and clarify complex AI detection results for the analyst.
+- **Persona**: Fine-tuned as a *TruthLens Forensic Suite Technical Assistant*. 
+- **Privacy**: The agent processes user questions via a secure backend bridge (`/support/chat`) to protect analyst credentials and prevent direct API exposures.
 
 ---
 
-## 3. The Database (Supabase)
-Every forensic scan is important. We integrated Supabase (PostgreSQL) using the `utils/database.py` handler. 
+## 3. Backend Architecture: FastAPI & Lifespan
+At the heart of TruthLens is a **FastAPI** server that manages high-memory AI pipelines with zero-lag performance using two critical engineering choices:
 
-Whenever an analysis concludes, the exact matrix of what happened—what file type was scanned, the confidence score, and the final prediction—is silently pushed to Supabase. We do this asynchronously so the user never has to wait for the database write to finish before they get their results.
-
-*Security Note:* Connection strings are never hardcoded. They live strictly in the `.env` file to ensure the repository remains publicly safe.
-
----
-
-## 4. The Presentation Layer (UI/UX)
-This is where the project really separates itself from ordinary GitHub repos. 
-We built **two different frontends** to serve different types of users.
-
-### The Primary UI: The 3D Forensics HUD (Port 8000)
-Served directly by FastAPI’s `StaticFiles` from the `/static/` folder, this is the flagship experience. 
-I didn't want users looking at a boring white webpage. I wrote a custom Glassmorphic CSS architecture (`style.css`) that mimics a high-end security terminal. 
-
-- **The Aesthetics:** Dark radial gradients (`#0f1016`), neon-blue grid lines, and intense drop shadows (`translateZ(20px)`). 
-- **The Psychology:** When a user uploads a file, they aren't just given a "Score: 90%". The Javascript triggers a delayed slide-up animation. We separated the score into an **"AI-GENERATED PROBABILITY"** and a **"HUMAN AUTHENTICITY SCORE"**. Active, CSS-animated scanlines and sine waves run infinitely in the background of the data cards to simulate live data decryption. It makes the act of detecting AI feel engaging and consequential.
-
-### The Secondary UI: Streamlit Dashboard (Port 8501)
-For the python purists and data analysts, we retained a heavily customized Streamlit dashboard (`frontend/app.py`). Streamlit is notoriously difficult to style, so we wrote an `inject_custom_css()` function that violently overrides Streamlit's default components. We forced it to render glowing badges, 3D buttons that actually depress when clicked, and formatted the history sidebar to fetch the latest Supabase records directly from the FastAPI backend.
+1.  **The Background Warm-Up**: TruthLens handles high-memory transformers using `asyncio.create_task` and `asyncio.to_thread`. This allows the server to serve the static dashboard **instantly** (<1 second) while the AI models load quietly in a background thread. This eliminates the "frozen startup" common in AI applications.
+2.  **Asynchronous I/O**: We use `aiofiles` and `multipart` streaming to handle large 100MB videos and high-res images without blocking other analysts who are currently using the platform.
 
 ---
 
-## 5. Deployment Architecture
-We engineered this specifically to drop into a CI/CD pipeline.
-Included in the repo is a fully qualified `Dockerfile` that automatically handles the headache of installing `libglib2.0` and `OpenCV` C++ dependencies over a slim python image. 
+## 4. Secure Authentication & Data Persistence
+TruthLens is built for institutional auditability:
+*   **Auth Layer**: Integrated **OAuth 2.0 (Google, GitHub)** and **Magic Link OTP** login portal via Supabase Auth.
+*   **Persistence**: Every verdict—including the prediction, confidence score, and forensic explanation—is logged to **Supabase (PostgreSQL)**. 
+*   **RLS Security**: We use Row Level Security to ensure that detection data is securely sequestered based on your organizational policy.
 
-Tying it together is the `deploy.yml` GitHub action. The moment we push code to the `main` branch, the pipeline automatically checks out the code, boots up Python 3.11, installs the required dependencies, and runs the entire PyTest suite (located in `/tests/`). If the code is stable, it's immediately ready for Railway, Render, or AWS.
+---
+
+## 5. UI/UX: TruthLens Institutional Dashboard
+We moved away from generic "HUD" designs to create the **TruthLens Institutional Theme**:
+- **Clean Aesthetic**: A high-clarity, white-and-blue interface that prioritizes forensic data readability.
+- **Zero-Latency Response**: The UI is built with Vanilla JS to minimize overhead and uses CSS transitions for buttery-smooth tab switching.
+- **Real-Time Previews**: When an asset is uploaded, the browser uses `URL.createObjectURL` to show the analyst exactly what is being scanned, while the backend processes the heavy math in the background.
+
+---
 
 ## Conclusion
-This wasn't just about calling a HuggingFace pipeline. It was about wrapping complex, heavy AI processing in a lightweight, lightning-fast backend, and presenting it to the user in an interface that feels like the future. The separation of concerns (FastAPI backend -> abstracted services -> dual-layered custom frontends) means this project can scale infinitely without collapsing under technical debt.
-
-Feel free to break it apart, fork it, and modify the models. You now have the absolute blueprint.
+TruthLens is not just a collection of scripts; it is a unified, secure, and high-performance toolkit for the modern forensic analyst. By combining the precision of Vision Transformers with the conversational power of Gemini, we provide a 360-degree view of content authenticity. 

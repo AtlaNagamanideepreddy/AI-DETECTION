@@ -317,7 +317,7 @@ def main():
     render_sidebar()
 
     # Create the Tabs
-    tab_image, tab_text, tab_video = st.tabs(["🖼️ Image Analysis", "📝 Text Analysis", "🎥 Video Analysis"])
+    tab_image, tab_text, tab_video, tab_document = st.tabs(["🖼️ Image Analysis", "📝 Text Analysis", "🎥 Video Analysis", "📄 Document Analysis"])
 
     # -------------------------------------------------------------------------
     # Image Tab
@@ -328,7 +328,7 @@ def main():
             st.session_state.img_key = "img_0"
 
         uploaded_image = st.file_uploader(
-            "Select or drag an image to analyze (Max 10MB, JPG/PNG)", 
+            "Select or drag an image to analyze (Max 50MB, JPG/PNG/WEBP)", 
             type=["jpg", "jpeg", "png", "webp"],
             key=st.session_state.img_key
         )
@@ -410,7 +410,7 @@ def main():
             st.session_state.vid_key = "vid_0"
 
         uploaded_video = st.file_uploader(
-            "Select or drag a video to analyze (Max 50MB, MP4/MOV)", 
+            "Select or drag a video to analyze (Max 100MB+, MP4/MOV/AVI)", 
             type=["mp4", "avi", "mov"],
             key=st.session_state.vid_key
         )
@@ -442,6 +442,49 @@ def main():
                 if st.button("🔄 Scan Another Video", use_container_width=True):
                     del st.session_state["last_vid_res"]
                     st.session_state.vid_key = "vid_" + str(datetime.datetime.now().timestamp())
+                    st.rerun()
+
+    # -------------------------------------------------------------------------
+    # Document Tab
+    # -------------------------------------------------------------------------
+    with tab_document:
+        st.markdown("<br/>", unsafe_allow_html=True)
+        if "doc_key" not in st.session_state:
+            st.session_state.doc_key = "doc_0"
+
+        uploaded_doc = st.file_uploader(
+            "Select or drag a document to analyze (PDF, DOCX, TXT)", 
+            type=["pdf", "docx", "txt"],
+            key=st.session_state.doc_key
+        )
+        
+        st.info("💡 **Note:** Semantic extraction will parse all readable text out of the document and evaluate its linguistic structures for AI generation footprints.")
+
+        if uploaded_doc is not None:
+            st.markdown("<br/>", unsafe_allow_html=True)
+            if st.button("🚀 Analyze Document", type="primary", key="btn_doc"):
+                with st.spinner("Extracting text and analyzing document semantics..."):
+                    try:
+                        files = {"file": (uploaded_doc.name, uploaded_doc.getvalue(), uploaded_doc.type)}
+                        res = requests.post(f"{BACKEND_URL}/detect/document", files=files)
+                        
+                        if res.status_code == 200:
+                            st.session_state.last_doc_res = res.json()
+                        else:
+                            try:
+                                err_msg = res.json().get("detail", "Unknown server error.")
+                            except:
+                                err_msg = "Could not parse server error."
+                            st.error(f"Analysis failed: {err_msg}")
+                    except requests.exceptions.RequestException as e:
+                        st.error("Network issue: Unable to reach the analysis engine.")
+
+            # Display Sticky Result
+            if "last_doc_res" in st.session_state:
+                display_result(st.session_state.last_doc_res)
+                if st.button("🔄 Scan Another Document", use_container_width=True):
+                    del st.session_state["last_doc_res"]
+                    st.session_state.doc_key = "doc_" + str(datetime.datetime.now().timestamp())
                     st.rerun()
 
 if __name__ == "__main__":

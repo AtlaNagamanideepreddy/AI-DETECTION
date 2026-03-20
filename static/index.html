@@ -1,149 +1,235 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>AI Content Detector 3D</title>
-    <!-- Google Fonts for modern typography -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>TruthLens AI - Institutional Content Forensic</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
-    <!-- Ambient background spheres -->
-    <div class="ambient ambient-1"></div>
-    <div class="ambient ambient-2"></div>
-    <div class="ambient ambient-3"></div>
-
-    <div class="container projection-layer">
+<div class="app-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h2>TruthLens</h2>
+            <p>FORENSIC SUITE</p>
+        </div>
         
-        <header class="header-3d">
-            <h1><span class="neon-text">AI</span> OVERWATCH</h1>
-            <p>High-Fidelity Content Authenticity Scanner</p>
+        <nav class="sidebar-nav">
+            <button class="nav-item tab-btn" data-tab="tab-text" onclick="switchTab('tab-text')">
+                <span class="icon">📄</span> <span class="nav-label">Text Analysis</span>
+            </button>
+            <button class="nav-item tab-btn active" data-tab="tab-image" onclick="switchTab('tab-image')">
+                <span class="icon">🖼️</span> <span class="nav-label">Image Forensic</span>
+            </button>
+            <button class="nav-item tab-btn" data-tab="tab-video" onclick="switchTab('tab-video')">
+                <span class="icon">🎥</span> <span class="nav-label">Video Scan</span>
+            </button>
+            <button class="nav-item tab-btn" data-tab="tab-document" onclick="switchTab('tab-document')">
+                <span class="icon">📑</span> <span class="nav-label">Documents</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <button class="btn-primary full-width" onclick="resetUI()">+ New Scan</button>
+            <nav class="sidebar-nav" style="margin-top: 20px;">
+                <button class="nav-item tab-btn" data-tab="tab-settings" onclick="switchTab('tab-settings')"><span class="icon">⚙️</span> <span class="nav-label">Settings</span></button>
+                <button class="nav-item tab-btn" data-tab="tab-help" onclick="switchTab('tab-help')"><span class="icon">❓</span> <span class="nav-label">Support</span></button>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- TOP NAV -->
+        <header class="top-nav">
+            <div class="nav-links">
+                <a href="#">Product</a>
+                <a href="#">Solutions</a>
+                <a href="#">Pricing</a>
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-text">Login</a>
+                <a href="login.html" class="btn-primary small">Sign Up</a>
+            </div>
         </header>
 
-        <div class="glass-panel main-dashboard">
-            <!-- Tabs Menu -->
-            <div class="tabs-container">
-                <button class="btn-3d tab-btn active" data-tab="tab-image">
-                    <div class="btn-content">📷 Image</div>
-                </button>
-                <button class="btn-3d tab-btn" data-tab="tab-text">
-                    <div class="btn-content">📝 Text</div>
-                </button>
-                <button class="btn-3d tab-btn" data-tab="tab-video">
-                    <div class="btn-content">🎥 Video</div>
-                </button>
+        <!-- Dynamic Content Wrapper -->
+        <div class="content-wrapper" id="uploadArea">
+            <div class="page-header">
+                <h1 id="pageTitle">Image Forensic</h1>
+                <p id="pageSubtitle">Upload visual assets to perform deep forensic scanning for synthetic content, manipulation signatures, and consistency.</p>
             </div>
 
-            <!-- Content Areas -->
+            <!-- Upload Zones -->
             <div class="panels-container">
-                
                 <!-- IMAGE TAB -->
                 <div id="tab-image" class="tab-panel active">
-                    <div class="upload-zone drop-shadow-box">
-                        <h3>Drop Image to Analyze</h3>
-                        <p>Supports JPG, PNG, WEBP (Max 10MB)</p>
+                    <div class="upload-zone">
+                        <div class="upload-icon">📤</div>
+                        <h3>Drop Forensic Candidates Here</h3>
+                        <p>Support for JPG, PNG, and WEBP. Individual files must be under 50MB.</p>
                         <input type="file" id="imageInput" accept="image/jpeg, image/png, image/webp" hidden/>
-                        <button class="btn-3d popup-reflection upload-trigger" onclick="document.getElementById('imageInput').click()">
-                            <span class="btn-content">Browse Files</span>
-                        </button>
+                        <div class="upload-actions">
+                            <button class="btn-primary" onclick="document.getElementById('imageInput').click()">Select Files</button>
+                            <button class="btn-secondary">Batch Upload</button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- TEXT TAB -->
                 <div id="tab-text" class="tab-panel">
-                    <div class="upload-zone drop-shadow-box">
-                        <h3>Paste Text</h3>
-                        <p>Must be at least 50 characters.</p>
-                        <textarea id="textInput" spellcheck="false" placeholder="The advancement of artificial intelligence has led to..."></textarea>
-                        <button class="btn-3d popup-reflection" id="btn-analyze-text">
-                            <span class="btn-content">Analyze Text</span>
-                        </button>
+                    <div class="upload-zone">
+                        <h3>Paste Content for Semantic Analysis</h3>
+                        <textarea id="textInput" class="forensic-textarea" placeholder="Paste structural text here... (Min 50 chars)"></textarea>
+                        <div class="upload-actions" style="margin-top: 15px;">
+                            <button class="btn-primary" id="btn-analyze-text">Analyze Text</button>
+                        </div>
                     </div>
                 </div>
 
                 <!-- VIDEO TAB -->
                 <div id="tab-video" class="tab-panel">
-                    <div class="upload-zone drop-shadow-box">
-                        <h3>Drop Video to Analyze</h3>
-                        <p>Supports MP4, AVI, MOV (Max 50MB)</p>
-                        <p class="warning-text">⚠️ High intensity frame extraction may take 30s</p>
-                        <input type="file" id="videoInput" accept="video/mp4, video/avi, video/mov" hidden/>
-                        <button class="btn-3d popup-reflection upload-trigger" onclick="document.getElementById('videoInput').click()">
-                            <span class="btn-content">Browse Video</span>
-                        </button>
+                    <div class="upload-zone">
+                        <div class="upload-icon">🎥</div>
+                        <h3>Drop Video Elements Here</h3>
+                        <p>Supports MP4, AVI, MOV (Max 100MB)</p>
+                        <input type="file" id="videoInput" accept="video/mp4, video/avi, video/quicktime" hidden/>
+                        <div class="upload-actions">
+                            <button class="btn-primary" onclick="document.getElementById('videoInput').click()">Select Video</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCUMENT TAB -->
+                <div id="tab-document" class="tab-panel">
+                    <div class="upload-zone">
+                        <div class="upload-icon">📑</div>
+                        <h3>Drop Institutional Documents Here</h3>
+                        <p>Support for PDF, DOCX, and TXT files. Max 50MB.</p>
+                        <input type="file" id="documentInput" accept=".pdf,.docx,.txt" hidden/>
+                        <div class="upload-actions">
+                            <button class="btn-primary" onclick="document.getElementById('documentInput').click()">Select Documents</button>
+                            <button class="btn-secondary">Batch Upload</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS TAB -->
+                <div id="tab-settings" class="tab-panel">
+                    <div class="findings-box" style="text-align: left;">
+                        <h4 style="margin-bottom: 20px; font-size: 1.2rem; color: #0f172a;">Application Settings</h4>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="font-weight: 600; display: block; margin-bottom: 8px;">Analysis Strictness Profile</label>
+                            <select class="auth-input">
+                                <option>High Sensitivity (Default)</option>
+                                <option>Balanced (Permits light grammatical AI assistance)</option>
+                                <option>Strict (Flags any auto-completion signature)</option>
+                            </select>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="font-weight: 600; display: block; margin-bottom: 8px;">Data Retention Policy</label>
+                            <select class="auth-input">
+                                <option>Zero-Retention Mode (Process in RAM only - Recommended)</option>
+                                <option>Log Metadata Only</option>
+                            </select>
+                        </div>
+                        <button class="btn-primary" onclick="alert('Settings configured for this session.')">Save Configurations</button>
+                    </div>
+                </div>
+
+                <!-- HELP / CHAT TAB -->
+                <div id="tab-help" class="tab-panel">
+                    <div class="findings-box" style="text-align: left;">
+                        <h4 style="margin-bottom: 20px; font-size: 1.2rem; color: #0f172a;">TruthLens AI Support</h4>
+                        
+                        <div id="chat-window" style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; height: 350px; overflow-y: auto; padding: 20px; margin-bottom: 20px; display: flex; flex-direction: column; gap: 15px;">
+                            <div style="background: #f1f5f9; padding: 12px 16px; border-radius: 8px; align-self: flex-start; max-width: 80%;">
+                                <b>TruthLens Support:</b> Hey, I am your AI assistant. How can I help you? What are your problems?
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="chatInput" placeholder="Ask a question about the suite..." class="auth-input" style="flex-grow: 1;" onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                            <button class="btn-primary" style="margin-top: 0; white-space: nowrap;" onclick="sendChatMessage()">Send</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Dynamic Result Overlay -->
-            <div class="result-display-wrapper" id="resultCard" style="display: none;">
-                <div class="result-card-3d">
-                    <h2 class="result-title">ANALYSIS COMPLETE</h2>
-                    
-                    <div class="verdict-spinner" id="resultVerdict">
-                        <!-- AI GENERATED OR HUMAN WILL BE INJECTED HERE -->
-                    </div>
-
-                    <div class="progress-bar-3d">
-                        <div class="progress-fill" id="resultProgress" style="width: 0%"></div>
-                    </div>
-                    
-                    <!-- NEW DEEP FORENSICS SECTION -->
-                    <div class="forensics-section hud-container">
-                        <div class="hud-scanline"></div>
-                        <div class="hud-header">
-                            <span class="hud-icon">⚡</span>
-                            <h3>DEEP FORENSICS ANALYSIS</h3>
-                            <div class="hud-status">LIVE</div>
-                        </div>
-                        <div class="hud-metrics-grid">
-                            <div class="metric-box hud-panel">
-                                <span class="hud-label">AI-GENERATED PROBABILITY</span>
-                                <div class="metric-val ai-glow"><span id="metricAi">0</span><span class="pct">%</span></div>
-                                <div class="hud-graph"><div class="bar bar-red" id="graphAi" style="width: 0%;"></div></div>
-                            </div>
-                            <div class="metric-box hud-panel">
-                                <span class="hud-label">HUMAN AUTHENTICITY SCORE</span>
-                                <div class="metric-val human-glow"><span id="metricHuman">0</span><span class="pct">%</span></div>
-                                <div class="hud-graph"><div class="bar bar-green" id="graphHuman" style="width: 0%;"></div></div>
-                            </div>
-                            <div class="metric-box hud-panel">
-                                <span class="hud-label">NOISE PATTERNS</span>
-                                <div class="metric-val scan-glow pulse-text">SCANNED</div>
-                                <div class="hud-graph"><div class="sine-wave"></div></div>
-                            </div>
-                            <div class="metric-box hud-panel">
-                                <span class="hud-label">DATA INTEGRITY</span>
-                                <div class="metric-val scan-glow">VERIFIED</div>
-                                <div class="hud-graph"><div class="grid-mesh"></div></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="conclusion-box inset-shadow">
-                        <p id="resultExplanation">Explanation goes here...</p>
-                    </div>
-
-                    <button class="btn-3d secondary dismiss-btn" onclick="resetUI()">
-                        <span class="btn-content">🔄 Scan Another</span>
-                    </button>
-                </div>
-            </div>
-
+            <!-- Pre-loader -->
             <div class="loader-wrapper" id="loadingOverlay" style="display: none;">
-                <div class="loader-3d">
-                    <div class="cube face-1"></div>
-                    <div class="cube face-2"></div>
-                    <div class="cube face-3"></div>
-                </div>
-                <h3>Processing Data...</h3>
+                <div class="spinner"></div>
+                <p>Running institutional-grade AI scans...</p>
             </div>
-            
         </div>
-    </div>
 
-    <script src="app.js"></script>
+        <!-- RESULT VIEW (Hidden initially) -->
+        <div class="content-wrapper" id="resultCard" style="display: none;">
+            <div class="verdict-header">
+                <span class="badge badge-alert" id="resultVerdictBadge">⚠️ AI-GENERATED</span>
+                <h2>Analysis Verdict</h2>
+                <p>Forensic verification complete. We have analyzed the requested markers within the submitted media.</p>
+            </div>
+
+            <div class="verdict-grid">
+                <!-- Preview Side -->
+                <div class="preview-card">
+                    <div class="preview-box" id="previewBox"></div>
+                    <div class="preview-label" id="previewLabel">Preview: awaiting_analysis</div>
+                </div>
+
+                <!-- Metric Side -->
+                <div class="metric-card">
+                    <div class="circular-progress">
+                        <svg viewBox="0 0 36 36" class="circular-chart blue">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                            <path class="circle" id="confidenceRing" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"></path>
+                            <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="9" fill="#3b3bff" id="confidenceVal">87%</text>
+                        </svg>
+                    </div>
+                    <div class="metric-details">
+                        <h3>Detection Confidence</h3>
+                        <p id="resultExplanation">The system identified structural alignment with generative patterns.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Findings Box -->
+            <div class="findings-box">
+                <h4>WHAT WE FOUND</h4>
+                
+                <div class="finding-item">
+                    <div class="finding-icon">🎛️</div>
+                    <div class="finding-text">
+                        <strong>Semantic Attributes</strong>
+                        <p id="findingAiHtml">Awaiting breakdown...</p>
+                    </div>
+                </div>
+                
+                <div class="finding-item">
+                    <div class="finding-icon">📊</div>
+                    <div class="finding-text">
+                        <strong>Authenticity Metrics</strong>
+                        <p id="findingHumanHtml">Awaiting breakdown...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="result-actions">
+                <button class="btn-primary" onclick="resetUI()">↻ Analyze Another</button>
+                <button class="btn-secondary">➦ Share Result</button>
+            </div>
+        </div>
+        
+    </main>
+</div>
+
+<script src="app.js?v=2"></script>
 </body>
 </html>
